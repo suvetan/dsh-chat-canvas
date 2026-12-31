@@ -2652,7 +2652,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
                     const input = h('input', {
                       ref: mediaFileRef,
                       type: 'file',
-                      accept: 'image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm',
+                      multiple: true,
                       style: { display: 'none' },
                       onChange: pickMainWallpaper,
                     })

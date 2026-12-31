@@ -115,6 +115,10 @@ if (!cssText.includes('flex-direction:row;flex-wrap:wrap;align-items:flex-start;
 const navList = tree.find((n) => n.props?.className === 'ba-theme-settings__nav-list')
 if (walk(navList).filter((n) => n.type === 'button').length !== 4) throw new Error('nav list should contain only the four main items')
 if (walk(navList).some((n) => n.props?.className === 'ba-theme-settings__nav-children')) throw new Error('subitems must not be inside the main item list')
+const fileInputs = tree.filter((n) => n.type === 'input' && n.props?.type === 'file')
+if (fileInputs.length !== 2) throw new Error('expected two file inputs')
+if (fileInputs.some((n) => n.props.multiple !== true)) throw new Error('file inputs need multiple for the album picker')
+if (fileInputs.some((n) => 'accept' in n.props)) throw new Error('file inputs must not set accept')
 
 // 1. 侧栏：四大项保留，只有当前主项展开其两个子项。
 for (const key of ['wallpaperTabMain', 'wallpaperTabSplash']) {
