@@ -2,6 +2,13 @@
 
 Adds wallpapers, a unified text background, text and page colors, a top mask, and an optional splash page to the DSH Web UI.
 
+## Screenshots
+
+| Wallpaper settings | Text background |
+| --- | --- |
+| ![Wallpaper settings page](docs/screenshots/wallpaper-settings.jpg) | ![Text background page](docs/screenshots/text-background.jpg) |
+| Chat wallpaper upload, adjustment preview, and blurred base / 聊天壁纸上传、调整预览与模糊底 | Text background switch, preview, spacing, opacity, and color / 文字底板开关、预览、上下间距、不透明度和颜色 |
+
 ## Requirements
 
 - DSH `0.4.x` (`engines.dsh` is `^0.4.0-rc.1`).
