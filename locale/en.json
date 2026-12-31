@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Chat Canvas",
+    "description": "Chat Canvas provides a chat wallpaper, splash wallpaper, text background, text colors, page colors, and a top mask for the DSH Web UI. Designed primarily for mobile: regular conversations can use the chat wallpaper, and the centered input on the new-session page can use a separate splash wallpaper. Configure it in Settings → Chat Canvas; turning off Plugin effects restores the native DSH appearance. Requires DSH 0.4.x.",
+    "detail": "docs/DETAIL.md"
+  }
+}

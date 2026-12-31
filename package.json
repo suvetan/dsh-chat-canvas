@@ -1,0 +1,61 @@
+{
+  "name": "dsh-chat-canvas",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Chat Canvas: wallpapers, a text background, text and page colors, a top mask, and an optional splash page for the DSH Web UI.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node --check index.js && node --check client.js",
+    "test": "node test/run.mjs"
+  },
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  },
+  "license": "MIT",
+  "author": "suvetan",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/suvetan/dsh-chat-canvas.git"
+  },
+  "homepage": "https://github.com/suvetan/dsh-chat-canvas#readme",
+  "bugs": {
+    "url": "https://github.com/suvetan/dsh-chat-canvas/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "chat",
+    "wallpaper",
+    "theme",
+    "ui"
+  ]
+}

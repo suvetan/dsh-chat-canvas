@@ -1,0 +1,3 @@
+- insert:
+    - id: 'dsh-chat-canvas:host'
+      name: 'dsh-chat-canvas'
