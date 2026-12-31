@@ -34,7 +34,7 @@ Wallpaper and splash files are written to the DSH data directory; plugin setting
 - Page colors use five direct colors: UI background, card surface, border/divider, hover fill, and selected fill. Other neutral interface colors follow fixed mappings (menus, input cards, code blocks, and bubbles use the card color; scrollbars and dividers use the border color; hover and selected use their colors). Buttons, accents, and blue UI use the link color. Semantic colors (status, success/warning/error, charts, diff, JSON, code highlighting) use DSH native colors. A settings-style preview updates live.
 - Four text colors: **Primary text**, **Secondary text**, **Link & blue UI**, and **On-color text**; each has a mock conversation preview. Color controls open the color picker only.
 - One **Text background** switch, a background color, an opacity control, and vertical spacing (0–200%) control neutral text surfaces inside conversations: replies, reasoning/process rows, run commands, turn statuses, user messages, file changes, new-session controls, composer statistics and balance pills, code blocks, menus, tooltips, toasts, and other neutral surfaces. Diffs, JSON, and semantic tint surfaces keep their colors. The composer has its own opacity control.
-- Optional **Splash wallpaper**: upload an image to show it full-screen when entering DSH and on each new session, then tap to enter. It supports its own zoom, rotation, position, and blurred base without the top mask, and becomes the new-session page background after entering. A **Show on each entry** switch can disable the entry cover. Chat sessions keep the chat wallpaper. Without an image, DSH uses its native new-session page.
+- Optional **Splash wallpaper**: upload an image to show it full-screen when entering DSH and on each new session, then tap to enter. It supports its own zoom, rotation, position, and blurred base without the top mask, and becomes the new-session page background after entering. A **Show on entry or new session** switch disables the full-screen cover in both places; the wallpaper remains the new-session background. Chat sessions keep the chat wallpaper. Without an image, DSH uses its native new-session page.
 - The Chat wallpaper and Splash wallpaper panels each have an adjustable preview, with the blurred-base setting directly below; the text-background preview sits in its own section.
 - The settings title has a small **?** button that opens a short plugin introduction.
 - Settings are split into pages (Wallpaper settings, Text cards, Colors, Display settings). Wallpaper settings has Chat wallpaper and Splash wallpaper; Colors has Text colors and Page colors. Only the active main category shows its two subitems. Each editable item has its own **Reset**; the sidebar keeps **Save** and **Reset all**. Display settings has the master switch at its top.
@@ -43,7 +43,7 @@ Wallpaper and splash files are written to the DSH data directory; plugin setting
 
 - Clicking **Apply & save** in the wallpaper or splash preview commits that crop immediately. The bottom **Save** button does the same when an uncommitted wallpaper or splash edit is detected.
 - Wallpaper images are stored under `$DSH_HOME/plugin-data/chat-canvas/` (falling back to `~/.dsh/plugin-data/chat-canvas/` when `DSH_HOME` is unset). The plugin serves them only through its own local DSH route; they are not sent to an external service.
-- The splash wallpaper uses the same local store, supports its own zoom, rotation, position, and blur base without the top mask, and is reused as the new-session page background after entering. Its **Show on each entry** switch controls only the entry cover.
+- The splash wallpaper uses the same local store, supports its own zoom, rotation, position, and blur base without the top mask, and is reused as the new-session page background after entering. Its **Show on entry or new session** switch controls the full-screen cover on entry and on new sessions; the wallpaper background remains when it is off.
 - Disabling the plugin removes its styling and restores the native DSH appearance. Uploaded wallpaper files remain in the data directory.
 
 ## Compatibility notes
@@ -89,14 +89,14 @@ npm test
 - 页面配色使用 5 个直接颜色：界面底色、卡片底、边框/分隔线、悬停底、选中底。其余中性界面色按固定规则映射（菜单、输入卡片、代码块和气泡使用卡片底；滚动条和分隔线使用边框；悬停和选中使用对应颜色）。按钮、强调色和蓝色界面使用链接色。状态色、成功/警告/错误、图表、diff、JSON 和代码高亮等语义色保持 DSH 原生色。页面颜色页有模拟设置页的实时预览。
 - 字体颜色分为主要文字、次要文字、链接与蓝色界面、反色文字四组，各带模拟会话预览。颜色项只开色盘，不再有 HEX 输入框。
 - 一个“文字底板”开关、底板颜色、不透明度滑条和上下间距（0–200%）统一控制会话内中性文字底板：回答、思考/过程、运行命令、回合状态、用户消息、文件改动、新会话控件、输入框下方统计和余额胶囊、代码块、菜单、提示、气泡、悬浮卡、Tooltip、Toast 等中性区域。diff、JSON 和语义浅底保留彩色。输入框另有不透明度设置。
-- 可选“开屏壁纸”：上传图片后，开屏壁纸可像聊天壁纸一样调整缩放、旋转、位置和模糊底，但不套顶部遮罩；进入 DSH 和新会话时全屏显示，点一下进入，进入后的新会话页背景也使用这张图，聊天会话仍用聊天壁纸。“每次进入时弹出”开关可关闭进入时的全屏覆盖；未设置时使用 DSH 原生新会话页。
+- 可选“开屏壁纸”：上传图片后，开屏壁纸可像聊天壁纸一样调整缩放、旋转、位置和模糊底，但不套顶部遮罩；进入 DSH 和新会话时全屏显示，点一下进入，进入后的新会话页背景也使用这张图，聊天会话仍用聊天壁纸。“进入或新建会话时弹出”开关可关闭两处的全屏覆盖，关闭后壁纸仍作为新会话页背景；未设置时使用 DSH 原生新会话页。
 - 聊天壁纸和开屏壁纸各有自己的可调预览，对应的模糊底设置紧跟各自预览下方；文字底板预览在“文字底板”页内。
 - 设置页标题右侧有个小问号，点开显示插件简介。
 - 设置按“壁纸设置、文字底板、颜色设置、显示设置”分为四页；壁纸设置侧栏分“聊天壁纸 / 开屏壁纸”，颜色设置侧栏分“字体颜色 / 页面颜色”，只有当前主项展开它的两个子项。每个可编辑项旁有单独的“重置”按钮；侧栏始终有“保存”和“恢复默认”；总开关在显示设置页最上方。
 
 ### 存储位置
 
-壁纸和开屏壁纸都保存在 `$DSH_HOME/plugin-data/chat-canvas/`；未设置 `DSH_HOME` 时使用 `~/.dsh/plugin-data/chat-canvas/`。图片只通过插件自己的本地 DSH 路由访问，不会发到外部服务。开屏壁纸支持独立的缩放、旋转、位置和模糊底（不套顶部遮罩），并继续作为进入后的新会话页背景；“每次进入时弹出”只控制进入时的全屏覆盖。
+壁纸和开屏壁纸都保存在 `$DSH_HOME/plugin-data/chat-canvas/`；未设置 `DSH_HOME` 时使用 `~/.dsh/plugin-data/chat-canvas/`。图片只通过插件自己的本地 DSH 路由访问，不会发到外部服务。开屏壁纸支持独立的缩放、旋转、位置和模糊底（不套顶部遮罩），并继续作为进入后的新会话页背景；“进入或新建会话时弹出”控制进入和新会话两处的全屏覆盖，关闭后新会话页仍保留壁纸背景。
 
 ### 兼容性
 

@@ -23,6 +23,7 @@ const tests = [
   'client-card-color.test.mjs',
   'client-desktop-guide.test.mjs',
   'client-style-tag.test.mjs',
+  'client-splash-switch.test.mjs',
   'host-textmerge.test.mjs',
   'host-media.test.mjs',
 ]

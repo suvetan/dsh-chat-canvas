@@ -199,7 +199,7 @@ window.__ModuleLoader__.load({
       blurReady: '模糊底已生成，保存后生效。',
       blurFailed: '模糊底生成失败，请重试。',
       splashTitle: '开屏壁纸',
-      splashHint: "开屏壁纸在进入 DSH 时全屏显示，点击即可进入；也用作新建会话页的背景图。",
+      splashHint: "开屏壁纸默认在进入 DSH 和新建会话时全屏显示，点击即可进入；也用作新建会话页的背景图。",
       splashImage: '开屏壁纸',
       splashEmpty: '未设置（使用系统默认）',
       splashUpload: '上传开屏壁纸',
@@ -212,8 +212,8 @@ window.__ModuleLoader__.load({
       splashInheritHint: "尚未单独调整；点“重新调整”会从聊天壁纸的当前参数开始。",
       splashBlurBase: '开屏壁纸模糊底',
       splashBlurBaseHint: "开屏壁纸本身未覆盖满界面时建议开启，用模糊后的壁纸填补空白。",
-      splashOnEnter: '每次进入时弹出',
-      splashOnEnterHint: "开启后默认每次进入 DSH 都会全屏显示开屏壁纸；关闭后仅在新建会话时显示。",
+      splashOnEnter: '进入或新建会话时弹出',
+      splashOnEnterHint: "开启后，进入 DSH 和新建会话时都会全屏显示开屏壁纸；关闭后两处都不再弹出，壁纸仍作为新会话页背景。",
       splashEnter: '点击进入',
       maskTitle: "顶栏与遮罩",
       maskHint: "只作用于顶栏。",
@@ -374,7 +374,7 @@ window.__ModuleLoader__.load({
       blurReady: 'Blurred base generated. Save to apply.',
       blurFailed: 'Could not generate the blurred base. Try again.',
       splashTitle: 'Splash wallpaper',
-      splashHint: "Shown full-screen when entering DSH; tap to enter. Also used as the new-session background.",
+      splashHint: "By default, shown full-screen when entering DSH and when starting a new session; tap to enter. Also used as the new-session background.",
       splashImage: 'Splash wallpaper',
       splashEmpty: 'Not set (system default)',
       splashUpload: 'Upload splash wallpaper',
@@ -387,8 +387,8 @@ window.__ModuleLoader__.load({
       splashInheritHint: "Not adjusted separately yet; tap Re-adjust to start from the chat wallpaper's current settings.",
       splashBlurBase: 'Splash wallpaper blurred base',
       splashBlurBaseHint: "Recommended when the splash wallpaper does not cover the full interface; blurred copies fill the empty areas.",
-      splashOnEnter: 'Show on each entry',
-      splashOnEnterHint: "By default, the splash wallpaper appears full-screen each time DSH is entered; when off, it appears only on new sessions.",
+      splashOnEnter: 'Show on entry or new session',
+      splashOnEnterHint: "When on, the splash wallpaper appears full-screen when entering DSH and when starting a new session; when off, neither shows it, while the wallpaper still serves as the new-session page background.",
       splashEnter: 'Tap to enter',
       maskTitle: "Header & mask",
       maskHint: "Applies only to the header.",
@@ -3427,6 +3427,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
           const phaseRef = useRef(null)
           const splashRef = useRef('')
           const enabledRef = useRef(true)
+          const splashOnEnterRef = useRef(true)
 
           useEffect(() => form.subscribe(() => setSnap(form.getSnapshot())), [])
 
@@ -3434,6 +3435,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
           const splashName = fileBaseName(actual.splashImage)
           splashRef.current = splashName
           enabledRef.current = actual.wallpaperOn !== false
+          splashOnEnterRef.current = actual.splashOnEnter !== false
 
           useEffect(() => {
             if (initialCheckedRef.current || !snap || snap.status !== 'ready') return
@@ -3442,8 +3444,8 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
           }, [snap, splashName])
 
           useEffect(() => {
-            if (!splashName || actual.wallpaperOn === false) setVisible(false)
-          }, [splashName, actual.wallpaperOn])
+            if (!splashName || actual.wallpaperOn === false || actual.splashOnEnter === false) setVisible(false)
+          }, [splashName, actual.wallpaperOn, actual.splashOnEnter])
 
           useEffect(() => {
             if (typeof document === 'undefined' || typeof MutationObserver !== 'function') return
@@ -3462,7 +3464,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
               }
               if (phase === phaseRef.current) return
               phaseRef.current = phase
-              if (phase === 'hero' && splashRef.current && enabledRef.current) setVisible(true)
+              if (phase === 'hero' && splashRef.current && enabledRef.current && splashOnEnterRef.current) setVisible(true)
             }
             const schedule = () => {
               if (raf) return
