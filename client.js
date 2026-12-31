@@ -1,7 +1,7 @@
-// dsh-chat-canvas —— 浏览器半边：设置页「会话画布」。
+// @suvetan/dsh-chat-canvas —— 浏览器半边：设置页「会话画布」。
 // 读写 Host 的 volatile Config（壁纸、遮罩、字体颜色、文字底板），保存后通过 /chat-canvas/theme.css 即时生效。
 window.__ModuleLoader__.load({
-  id: 'dsh-chat-canvas',
+  id: '@suvetan/dsh-chat-canvas',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
     } catch {}
 
     const NS = 'chatCanvasSettings'
-    const ENTRY_ID = 'dsh-chat-canvas:host'
+    const ENTRY_ID = '@suvetan/dsh-chat-canvas:host'
 
     const DEFAULTS = {
       textPrimary: '#0F1115',

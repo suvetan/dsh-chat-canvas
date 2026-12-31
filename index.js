@@ -1,4 +1,4 @@
-// dsh-chat-canvas —— Host 半边：通过 webserver/index-inject 注入「会话画布」的壁纸与文字底板 CSS。
+// @suvetan/dsh-chat-canvas —— Host 半边：通过 webserver/index-inject 注入「会话画布」的壁纸与文字底板 CSS。
 // 字体颜色按用途分四组（主要、次要、链接、反色）；页面配色由 5 个直接颜色控制，蓝色界面跟链接色。
 // 设置变化后由 /chat-canvas/theme.css 即时更新。
 // 设置：Config 的 volatile 字段由 client.js 的「会话画布」设置页读写。

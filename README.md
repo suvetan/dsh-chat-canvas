@@ -17,7 +17,7 @@ Adds wallpapers, a unified text background, text and page colors, a top mask, an
 ## Install
 
 1. Install the bundle from the Plugins page, or add this directory as a local plugin bundle.
-2. Enable **Chat Canvas** (`dsh-chat-canvas`).
+2. Enable **Chat Canvas** (`@suvetan/dsh-chat-canvas`).
 3. Open **Settings → Chat Canvas**.
 
 Wallpaper and splash files are written to the DSH data directory; plugin settings are saved through DSH's normal configuration.
@@ -63,7 +63,7 @@ npm test
 
 `npm test` requires a DSH installation: link its runtime `node_modules` at the repository root (the Host tests import `@deepseek-ai/schemastery`). The distributed package excludes tests; they are for the source repository.
 
-`client.js` uses DSH's browser module-loader format. The package identifier is `dsh-chat-canvas`; the feature namespace stays `chat-canvas` (route `/chat-canvas`, storage `plugin-data/chat-canvas`, settings section id `chat-canvas`, and CSS marker `dsh-chat-canvas`). If the package name changes, keep the package id, patch row id/name, module id, `ENTRY_ID`, Host `name` export, and CSS marker in sync.
+`client.js` uses DSH's browser module-loader format. The package name and client module id are `@suvetan/dsh-chat-canvas`; the feature namespace stays `chat-canvas` (route `/chat-canvas`, storage `plugin-data/chat-canvas`, settings section id `chat-canvas`), and the CSS marker stays `dsh-chat-canvas`. If the package name changes, keep the package id, patch row id/name, client module id, and `ENTRY_ID` in sync.
 
 ## 中文说明
 
@@ -72,7 +72,7 @@ npm test
 ### 安装
 
 1. 从插件页安装该 bundle，或把本目录作为本地插件添加。
-2. 启用“会话画布”（`dsh-chat-canvas`）。
+2. 启用“会话画布”（`@suvetan/dsh-chat-canvas`）。
 3. 打开“设置 → 会话画布”。
 
 无需构建，也没有额外的运行时依赖。
