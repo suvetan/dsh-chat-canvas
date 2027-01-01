@@ -26,6 +26,7 @@ const tests = [
   'client-splash-switch.test.mjs',
   'host-textmerge.test.mjs',
   'host-media.test.mjs',
+  'host-route.test.mjs',
 ]
 
 try {

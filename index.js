@@ -11,6 +11,17 @@ import { homedir } from 'node:os'
 const HEX = /^#[0-9a-fA-F]{6}$/
 const HEX_OR_EMPTY = /^(#[0-9a-fA-F]{6})?$/
 const XDG_OPEN_REQUEST = '/opt/dshbox/xdg-open.request'
+const DSHBOX_DIR = '/opt/dshbox'
+// 主壁纸、开屏图写入这些配置字段；删除文件时若仍被其中任一字段引用就拒绝。
+const MEDIA_FILE_FIELDS = [
+  'wallpaperImage',
+  'wallpaperSource',
+  'wallpaperVideo',
+  'wallpaperBlurImage',
+  'splashImage',
+  'splashSource',
+  'splashBlurImage',
+]
 
 // 页面配色按 5 个直接颜色映射剩余中性界面色；字体颜色接管普通文字；文字底板接管会话内中性文字底。
 // 蓝色界面元素（发送按钮、选中标签/下划线、焦点环、轨迹强调、深度求索中、Toast 操作）跟随链接色；
@@ -1151,7 +1162,8 @@ export function apply(ctx, config) {
   const cleanupKey = Symbol.for('chat-canvas.xdg-open-cleanup')
   if (!globalThis[cleanupKey]) {
     globalThis[cleanupKey] = true
-    cleanupStaleXdgOpenRequest()
+    // 只清理 DSHBox 的垫片残留；普通 DSH 环境不该动 /opt/dshbox 下的文件。
+    if (existsSync(DSHBOX_DIR)) cleanupStaleXdgOpenRequest()
   }
   const webServer = ctx.get('webServer')
   if (webServer && typeof webServer.register === 'function') {
@@ -1228,7 +1240,8 @@ export function apply(ctx, config) {
             const headers = {
               'content-type': MEDIA_TYPES[ext],
               'accept-ranges': 'bytes',
-              'cache-control': 'no-store',
+              // 文件名来自上传时的唯一名，CSS 里的地址还带 v=mtime；内容不会原地变更，可长期缓存。
+              'cache-control': 'private, max-age=31536000, immutable',
               'content-length': end - start + 1,
             }
             if (status === 206) headers['content-range'] = `bytes ${start}-${end}/${total}`
@@ -1240,6 +1253,27 @@ export function apply(ctx, config) {
             createReadStream(full, { start, end }).pipe(res)
           } catch {
             json(res, { ok: false, error: 'not found' }, 404)
+          }
+          return
+        }
+        if (req.method === 'DELETE') {
+          const rawName = url.searchParams.get('name') || ''
+          if (!rawName || cleanName(rawName) !== rawName) {
+            json(res, { ok: false, error: 'invalid name' }, 400)
+            return
+          }
+          const referenced = MEDIA_FILE_FIELDS.some(
+            (key) => cleanName(basename(String(config[key].get() || ''))) === name,
+          )
+          if (referenced) {
+            json(res, { ok: false, error: '文件仍在使用中' }, 409)
+            return
+          }
+          try {
+            await fsp.rm(join(wallpaperDir(), name), { force: true })
+            json(res, { ok: true, value: { name } })
+          } catch {
+            json(res, { ok: false, error: '删除失败' }, 500)
           }
           return
         }
@@ -1261,7 +1295,11 @@ export function apply(ctx, config) {
           try {
             for await (const chunk of req) {
               bytes += chunk.length
-              if (bytes > maxBytes) throw new Error(tooLarge)
+              if (bytes > maxBytes) {
+                const error = new Error(tooLarge)
+                error.status = 413
+                throw error
+              }
               if (!out.write(chunk)) await new Promise(resolve => out.once('drain', resolve))
             }
             await new Promise((resolve, reject) => {
@@ -1276,7 +1314,7 @@ export function apply(ctx, config) {
           json(res, { ok: true, value: { path: basename(target), name: basename(target) } })
         } catch (error) {
           if (target) await fsp.rm(target, { force: true }).catch(() => {})
-          json(res, { ok: false, error: (error && error.message) || '保存失败' }, 500)
+          json(res, { ok: false, error: (error && error.message) || '保存失败' }, error && error.status === 413 ? 413 : 500)
         }
       },
     }), 'chat-canvas: wallpaper route')

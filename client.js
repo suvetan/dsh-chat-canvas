@@ -683,6 +683,29 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
       return data
     }
 
+    const MEDIA_FILE_FIELDS = [
+      'wallpaperImage', 'wallpaperSource', 'wallpaperVideo', 'wallpaperBlurImage',
+      'splashImage', 'splashSource', 'splashBlurImage',
+    ]
+    const mediaFileNames = (state) => {
+      const names = new Set()
+      for (const key of MEDIA_FILE_FIELDS) {
+        const name = fileBaseName(state && state[key])
+        if (name) names.add(name)
+      }
+      return names
+    }
+    // 设置保存成功后，删除不再被任何配置字段引用的旧媒体文件；仍在使用中的文件由 Host 拒绝删除。
+    async function deleteReplacedMedia(before, after) {
+      const keep = mediaFileNames(after)
+      for (const name of mediaFileNames(before)) {
+        if (keep.has(name)) continue
+        try {
+          await fetch('/chat-canvas/wallpaper?name=' + encodeURIComponent(name), { method: 'DELETE' })
+        } catch {}
+      }
+    }
+
     async function refreshThemeCss() {
       const response = await fetch('/chat-canvas/theme.css', { cache: 'no-store' })
       if (!response.ok) throw new Error('HTTP ' + response.status)
@@ -1370,6 +1393,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
                   return
                 }
                 setDraft(null)
+                await deleteReplacedMedia(actual, shown)
               } else {
                 const accepted = await persistState(shown)
                 if (!accepted) {
@@ -1378,6 +1402,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
                 }
                 setDraft(null)
                 const applied = await applyThemeCss()
+                await deleteReplacedMedia(actual, shown)
                 setNotice({
                   tone: applied ? 'ok' : 'error',
                   text: t(applied ? 'savedApplied' : 'savedRefreshFailed'),
@@ -1425,6 +1450,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
                 setSplashBlurBasePending(false)
               }
               const applied = accepted ? await applyThemeCss() : false
+              if (accepted) await deleteReplacedMedia(actual, DEFAULTS)
               setNotice({
                 tone: accepted && applied ? 'ok' : 'error',
                 text: t(accepted ? (applied ? 'resetDone' : 'savedRefreshFailed') : 'failed'),
@@ -1448,6 +1474,9 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
               }
               setDraft((prev) => (prev ? { ...prev, [key]: DEFAULTS[key] } : prev))
               const applied = await applyThemeCss()
+              if (MEDIA_FILE_FIELDS.includes(key)) {
+                await deleteReplacedMedia(actual, { ...actual, [key]: DEFAULTS[key] })
+              }
               setNotice({
                 tone: applied ? 'ok' : 'error',
                 text: t(applied ? 'resetItemDone' : 'savedRefreshFailed'),
@@ -1871,6 +1900,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
               }
               setDraft(null)
               const applied = await applyThemeCss()
+              await deleteReplacedMedia(actual, nextState)
               if (blurFailed) {
                 setNotice({ tone: 'error', text: t('imageBlurFailed'), reload: !applied })
               } else {
@@ -1986,6 +2016,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
               setSplashPendingImage(null)
               setSplashBlurBasePending(false)
               const applied = await applyThemeCss()
+              await deleteReplacedMedia(actual, { ...shown, ...updates })
               if (blurFailed) {
                 setNotice({ tone: 'error', text: t('imageBlurFailed'), reload: !applied })
               } else {
@@ -2698,7 +2729,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
                   autoPlay: true,
                   loop: true,
                   playsInline: true,
-                  preload: 'auto',
+                  preload: 'metadata',
                   onLoadedMetadata: (event) => {
                     const target = event.currentTarget
                     const aspect = target.videoWidth / target.videoHeight
@@ -3356,7 +3387,7 @@ body[data-ds-dark-theme] .ba-preview-guide__card--reasoning{border-color:rgba(25
             autoPlay: true,
             loop: true,
             playsInline: true,
-            preload: 'auto',
+            preload: 'metadata',
             disablePictureInPicture: true,
             onLoadedMetadata: (event) => {
               const target = event.currentTarget
